@@ -43,7 +43,7 @@ def signals(d):
 
 def weekly(w):
     """Hold Wednesday's weights until the next Wednesday."""
-    return w.where(w.index.dayofweek == 2).ffill(limit=6)
+    return w[w.index.dayofweek == 2].reindex(w.index, method="ffill", limit=6)
 
 
 def held(w):

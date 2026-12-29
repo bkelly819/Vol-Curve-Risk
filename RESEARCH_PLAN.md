@@ -30,3 +30,8 @@ Carry is smoothed over 21 days, and over 252 days for commodities, to remove sea
 - Development: 2007-01 to 2015-12. Holdout: 2016-01 to 2024-03.
 - No parameter is tuned on either period. Values above are conventional ones.
 - H3 is judged on the holdout by (a) a paired block bootstrap of the Sharpe difference and (b) a placebo that shifts the curve signal in time. H3 is supported only if both one-sided p-values are below 0.05.
+
+## Amendments (data only, made before any strategy result was seen)
+1. Returns are rebuilt contract by contract from the raw quotes. The archive's back-adjusted series has false jumps where a roll used a stale quote (for example US-DISCRETE on 2022-06-10).
+2. Hourly snapshots are preferred to the archive's 23:00 daily bar, which tracks the session open rather than the close in later years.
+3. US sector futures enter in July 2012, because earlier quotes contain bad prints.
