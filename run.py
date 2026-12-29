@@ -31,7 +31,7 @@ def main(root="data/pysystemtrade/data/futures", out="results"):
         res["h3"][p] = {
             "sharpe_change": stats.sharpe(x["Combined + overlay"]) - stats.sharpe(x["Combined"]),
             "ci90": np.quantile(diff, [.05, .95]).tolist(), "p_bootstrap": float((diff <= 0).mean()),
-            "p_placebo": pval, "placebo_change": true, "placebo_draws": np.quantile(fake, np.linspace(0, 1, 101)).tolist()}
+            "placebo_hist": [x.tolist() for x in np.histogram(fake, bins=24)], "p_placebo": pval, "placebo_change": true, "n_placebo": len(fake)}
         res["performance"][p]["Combined"]["sharpe_ci90"] = np.quantile(
             stats.bootstrap(x["Combined"]), [.05, .95]).tolist()
         s = inv.loc[a:b] > 0
@@ -40,6 +40,9 @@ def main(root="data/pysystemtrade/data/futures", out="results"):
                 "vol_normal": float(x[k][~s].std() * 252 ** .5), "vol_inverted": float(x[k][s].std() * 252 ** .5)}
             for k in x if k != "Combined + overlay"}}
         res["costs"][p] = {str(m): stats.sharpe(S.net_return(total, d, m).loc[a:b]) for m in (0, 1, 2, 3)}
+    g = {k: S.gross_return(w, d["ret"]).loc["2007":] for k, w in (("Combined", total), ("Combined + overlay", overlay))}
+    res["gross_vs_net"] = {k: {"gross_sharpe": stats.sharpe(v), "net_sharpe": stats.sharpe(r[k]),
+                               "cost_per_year": float((v - r[k]).mean() * 252)} for k, v in g.items()}
     res["correlation"] = r[list(sleeves)].corr().round(4).to_dict()
     res["turnover_per_year"] = float(S.held(total).diff().abs().sum(axis=1).loc["2007":].mean() * 252)
     res["cost_per_year"] = float((S.gross_return(total, d["ret"]) - r["Combined"]).loc["2007":].mean() * 252)
@@ -48,7 +51,7 @@ def main(root="data/pysystemtrade/data/futures", out="results"):
     r.round(8).to_csv(Path(out, "daily_returns.csv"), index_label="date")
     for p in res["performance"]:
         print(f"\n{p}\n", pd.DataFrame(res["performance"][p]).T.drop(columns="sharpe_ci90").astype(float).round(3).to_string())
-        print({k: v for k, v in res["h3"][p].items() if k != "placebo_draws"})
+        print({k: v for k, v in res["h3"][p].items() if k != "placebo_hist"})
     return res
 
 
